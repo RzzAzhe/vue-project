@@ -1,186 +1,234 @@
 <template>
     <article class="headline-wrapper">
-        <section>
-            <TopBar></TopBar>
-        </section>
         <div class="header-container" v-scroll="loadingMore">
             <div class="header-box">
-                <section class="item border-half-top" v-for="item in headlineList" @click="skip($router, item.id)">
-                    <div class="item-t df-sb">
-                        <div class="item-t-l">
-                            <div class="avatar bg-cover-all" :style="{backgroundImage: `url(${item.avatar})`}"></div>
-                            <div class="info">
-                                <div class="name">{{item.name}}</div>
-                                <div class="info-box">
-                                    <time>{{item.time}}小时以前</time> ·
-                                    <span>{{item.tag}}</span>
+                <section class="category-section" v-for="(category, catIndex) in headlineCategories" :key="category.id">
+                    <div class="category-title">
+                        <span class="category-name">{{category.title}}</span>
+                        <span class="category-more">更多 ></span>
+                    </div>
+                    <ul class="news-list">
+                        <li class="news-item border-half-bottom" v-for="(item, index) in category.list" :key="item.id" @click="skip($router, item.id)">
+                            <div class="news-rank" :class="'rank-' + (index + 1)">
+                                <span>{{index + 1}}</span>
+                            </div>
+                            <div class="news-content">
+                                <div class="news-header">
+                                    <h4 class="news-title">{{item.title}}</h4>
+                                    <div class="hot-badge">
+                                        <span class="hot-icon">🔥</span>
+                                        <span class="hot-value">{{formatHot(item.hot)}}</span>
+                                    </div>
+                                </div>
+                                <p class="news-intro">{{item.intro}}</p>
+                                <div class="news-images" v-if="item.images.length > 0">
+                                    <img :src="img" :class="item.images.length > 2 ? 'three-images': item.images.length === 2 ? 'two-images':'one-image'" v-for="(img, imgIndex) in item.images" :key="imgIndex">
+                                </div>
+                                <div class="news-meta">
+                                    <span class="meta-source">{{item.source}}</span>
+                                    <span class="meta-comment">评论 {{item.comment}}</span>
+                                    <span class="meta-time">{{item.time}}</span>
                                 </div>
                             </div>
-                        </div>
-                        <div class="item-t-r" @click.stop="item.attention = !item.attention">
-                            <span v-if="item.attention" class="like-y">已关注</span>
-                            <span v-else class="like-n">关注</span>
-                        </div>
-                    </div>
-                    <div class="item-m">
-                        <p>{{item.intro}}</p>
-                        <div class="images">
-                            <img :src="img" :class="item.images.length > 2 ? 'three':item.images.length === 2 ? 'two':'one'" v-for="img in item.images">
-                        </div>
-                        <span>{{item.read_num}}阅读</span>
-                    </div>
-                    <div class="item-b df-c">
-                        <div class="item-b-icon df-c" @click.stop="$alert('暂不支持！')">
-                            <Icon name="exchangejiaohuan"></Icon>
-                            <span>{{item.opinion_num}}</span>
-                        </div>
-                        <div class="item-b-icon df-c" @click.stop="$alert('暂不支持！')">
-                            <Icon name="comment"></Icon>
-                            <span>{{item.comment_num}}</span>
-                        </div>
-                        <div class="item-b-icon df-c" :class="{'item-b-icon-active': item.islike}" @click.stop="likeNum(item)">
-                            <Icon name="zan"></Icon>
-                            <span>{{item.like_num}}</span>
-                        </div>
-                    </div>
+                        </li>
+                    </ul>
                 </section>
             </div>
-            <NoneData v-if="headlineEnd"></NoneData>
         </div>
 
         <DefaultLoading v-show="headlineLoading"></DefaultLoading>
     </article>
 </template>
 <script>
-    import TopBar from './topBar/index'
     import { mapGetters } from 'vuex'
     export default {
-        components: { TopBar },
         data () {
             return {
                 pageindex: 1
             }
         },
         created () {
-            this.$store.dispatch('getHeadlineList', { pageindex: this.pageindex })
+            this.$store.dispatch('getHeadlineList')
         },
-        
         methods: {
             loadingMore () {
                 return new Promise( async (resolve, reject) => {
-                    this.pageindex ++
-                    await this.$store.dispatch('getHeadlineList', { pageindex: this.pageindex })
                     resolve()
                 })
             },
-            // 点赞
-            likeNum (item) {
-                item.islike = !item.islike
-                if (item.islike) {
-                    item.like_num ++
-                }else{
-                    item.like_num --
-                } 
+            formatHot (hot) {
+                if (hot >= 10000) {
+                    return (hot / 10000).toFixed(1) + 'w'
+                }
+                return Math.floor(hot).toString()
             }
         },
         computed: {
             ...mapGetters([
-                'headlineList',
+                'headlineCategories',
                 'headlineLoading',
                 'headlineEnd'
             ])
-        },
-        watch: {
-            $route () {
-                console.log(11)
-            }
         }
     }
 </script>
 <style lang="less" scoped>
     .header-container {
-        height: e("calc(100% - 0.4rem)");
+        height: 100%;
         overflow-y: scroll;
+        background: #f4f4f4;
     }
-    .item {
-        padding-top: 0.1rem;
+    .header-box {
+        padding-bottom: 0.1rem;
     }
-    .item-t, .item-m {
+    .category-section {
+        background: #fff;
+        margin-bottom: 0.1rem;
+        &:last-child {
+            margin-bottom: 0;
+        }
+    }
+    .category-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.15rem 0.1rem;
+        border-bottom: 1px solid #eee;
+        .category-name {
+            font-size: 0.18rem;
+            font-weight: bold;
+            color: #333;
+            padding-left: 0.06rem;
+            border-left: 0.04rem solid @theme-red;
+        }
+        .category-more {
+            font-size: 0.14rem;
+            color: #999;
+        }
+    }
+    .news-list {
         padding: 0 0.1rem;
     }
-    .item-t {
-        .item-t-l{
-            >* {
-                display: inline-block;
-                vertical-align: middle;
-            } 
-            .avatar {
-                width: 0.4rem;
-                height: 0.4rem;
-                border-radius: 50%;
-                margin-right: 0.08rem;
-            }
-            .name {
-                color: #111;
-            }  
-            .info-box {
-                color: @font-gray;
-                font-size: 0.1rem;
-            }
-        }
-        .item-t-r {
-            font-size: 0.12rem;
-            .like-y {
-                color: @font-gray;
-            }
-            .like-n {
-                color: @theme-red;
-            }
+    .news-item {
+        display: flex;
+        padding: 0.15rem 0;
+        &:last-child {
+            border-bottom: none;
         }
     }
-    .item-m {
-        padding-bottom: 0.1rem;
-        p {
-            line-height: 0.25rem;
-        }
-        .images {
-            margin-top: 0.04rem;
-            display: flex;
-            align-items: flex-start;
-            flex-wrap:wrap;
-            img {
-                margin-top: 0.1rem;
-            }
-            .one {
-                width: 50%;
-            }
-            .two {
-                width: 40%;
-                margin-right: 10%;
-            }
-            .three {
-                width: 30%;
-                margin-right: 3%;
-            }
-        }
+    .news-rank {
+        width: 0.3rem;
+        height: 0.3rem;
+        border-radius: 0.04rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 0.1rem;
+        flex-shrink: 0;
         span {
-            font-size: 0.1rem;
-            color: @font-gray;
+            font-size: 0.16rem;
+            font-weight: bold;
+            color: #fff;
+        }
+        &.rank-1 {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+        }
+        &.rank-2 {
+            background: linear-gradient(135deg, #ffa502, #ff9500);
+        }
+        &.rank-3 {
+            background: linear-gradient(135deg, #feca57, #f39c12);
         }
     }
-    .item-b {
-        .item-b-icon {
-            width: e("calc(100% / 3)");
-            height: 0.4rem;
-            text-align: center;
-            font-size: 0.14rem;
-            color: @font-gray;
-            span {
-                margin-left: 0.08rem;
+    .news-content {
+        flex: 1;
+        min-width: 0;
+    }
+    .news-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 0.06rem;
+    }
+    .news-title {
+        font-size: 0.16rem;
+        font-weight: bold;
+        color: #333;
+        line-height: 0.22rem;
+        flex: 1;
+        margin-right: 0.1rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .hot-badge {
+        display: flex;
+        align-items: center;
+        background: linear-gradient(135deg, #ff6b6b, #ff4757);
+        padding: 0.02rem 0.06rem;
+        border-radius: 0.1rem;
+        flex-shrink: 0;
+        .hot-icon {
+            font-size: 0.12rem;
+            margin-right: 0.02rem;
+        }
+        .hot-value {
+            font-size: 0.12rem;
+            color: #fff;
+            font-weight: bold;
+        }
+    }
+    .news-intro {
+        font-size: 0.14rem;
+        color: #666;
+        line-height: 0.2rem;
+        margin-bottom: 0.1rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .news-images {
+        display: flex;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-bottom: 0.1rem;
+        img {
+            border-radius: 0.04rem;
+            object-fit: cover;
+        }
+        .one-image {
+            width: 60%;
+            height: 0.9rem;
+        }
+        .two-images {
+            width: 45%;
+            height: 0.7rem;
+            margin-right: 5%;
+            &:last-child {
+                margin-right: 0;
             }
         }
-        .item-b-icon-active {
-            color: @theme-red;
+        .three-images {
+            width: 30%;
+            height: 0.6rem;
+            margin-right: 3%;
+            &:last-child {
+                margin-right: 0;
+            }
+        }
+    }
+    .news-meta {
+        display: flex;
+        align-items: center;
+        font-size: 0.12rem;
+        color: #999;
+        span {
+            margin-right: 0.1rem;
+            &:last-child {
+                margin-right: 0;
+            }
         }
     }
 </style>
