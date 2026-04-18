@@ -52,6 +52,11 @@
     #app {
         width: 100%;
         height: 100%;
+        max-width: 1440px;
+        margin: 0 auto;
+        position: relative;
+        background: #fff;
+        box-shadow: 0 0 20px rgba(0,0,0,0.1);
         .login-active {
             opacity: 1;
             top: 0;
@@ -76,8 +81,6 @@
         opacity: 0;
         transform: translate(-100%, 0);
     }
-
-
 
     .slide-top-enter,
     .slide-bottom-leave-active {

@@ -4,7 +4,7 @@ module.exports = {
         env: 'development',
         publicPath: '/',
         host: 'localhost',
-        port: '8080',
+        port: '8081',
         assetsSubDirectory: 'static',
         devtoolType: 'cheap-module-eval-source-map',
         proxyTable: {}
