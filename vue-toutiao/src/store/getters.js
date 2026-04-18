@@ -29,6 +29,7 @@ const getters = {
 
 
     /*headline*/
+    headlineCategories: state => state.headline.categories,
     headlineList: state => state.headline.list,
     headlineLoading: state => state.headline.loading,
     headlineEnd: state => state.headline.end,

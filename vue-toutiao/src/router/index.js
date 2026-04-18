@@ -36,7 +36,7 @@ export const constantRouterMap = [
         component: _import_('Layout/index'),
         redirect: '/',
         children: [
-            { path: '/', component: _import_('Headline/index'), name: '微头条' }
+            { path: '/', component: _import_('Headline/index'), name: '最热头条' }
         ]
     },
     { 
