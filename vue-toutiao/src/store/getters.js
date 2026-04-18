@@ -38,6 +38,19 @@ const getters = {
     recordTypes: state => state.record.types,
     recordIndex: state => state.record.index,
     recordLoading: state => state.record.loading,
-    recordEnd: state => state.record.end
+    recordEnd: state => state.record.end,
+
+    /*hotnews*/
+    hotNewsList: state => state.hotnews.hotNewsList,
+    hotNewsIndex: state => state.hotnews.hotNewsIndex,
+    hotNewsLoading: state => state.hotnews.hotNewsLoading,
+    hotNewsEnd: state => state.hotnews.hotNewsEnd,
+
+    /*recommend*/
+    hotArticles: state => state.recommend.hotArticles,
+    hotVideos: state => state.recommend.hotVideos,
+    hotTopics: state => state.recommend.hotTopics,
+    recommendLoading: state => state.recommend.loading,
+    recommendEnd: state => state.recommend.end
 }
 export default getters

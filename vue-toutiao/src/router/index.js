@@ -40,6 +40,24 @@ export const constantRouterMap = [
         ]
     },
     { 
+        path: '/hotnews',  
+        meta: { page: true},
+        component: _import_('Layout/index'),
+        redirect: '/',
+        children: [
+            { path: '/', component: _import_('HotNews/index'), name: '热点新闻' }
+        ]
+    },
+    { 
+        path: '/recommend',  
+        meta: { page: true},
+        component: _import_('Layout/index'),
+        redirect: '/',
+        children: [
+            { path: '/', component: _import_('Recommend/index'), name: '今日推荐' }
+        ]
+    },
+    { 
         path: '/account', 
         meta: { page: true}, 
         component: _import_('Account/index'),
